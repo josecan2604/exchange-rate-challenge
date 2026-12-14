@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Reto - Tipo de cambio (Experiencia + Soporte)",
+    "description": "Ejecutar en orden. Requiere exchange-support-api (8081) y exchange-experience-api (8080) levantadas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "experienceUrl", "value": "http://localhost:8080" },
+    { "key": "supportUrl", "value": "http://localhost:8081" },
+    { "key": "username", "value": "jose" },
+    { "key": "password", "value": "secreto123" },
+    { "key": "token", "value": "" },
+    { "key": "goRestUserId", "value": "" },
+    { "key": "rateId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "0. GoREST - obtener un userId vigente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const users = pm.response.json();",
+              "pm.test('GoREST devuelve usuarios', () => pm.expect(users.length).to.be.above(0));",
+              "pm.collectionVariables.set('goRestUserId', users[0].id);",
+              "console.log('userId GoREST:', users[0].id, users[0].name);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "https://gorest.co.in/public/v2/users"
+      }
+    },
+    {
+      "name": "1. Experiencia - Registrar usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 creado o 409 ya existe', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+        "url": "{{experienceUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "2. Experiencia - Obtener token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+        "url": "{{experienceUrl}}/auth/token"
+      }
+    },
+    {
+      "name": "3. Experiencia - Tipo de cambio (OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 creado', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Trae nombre de GoREST y auditoría', () => {",
+              "  pm.expect(body.userName).to.be.a('string');",
+              "  pm.expect(body.requestedBy).to.eql(pm.collectionVariables.get('username'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": {{goRestUserId}},\n  \"amount\": 100,\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"PEN\"\n}" },
+        "url": "{{experienceUrl}}/api/exchange"
+      }
+    },
+    {
+      "name": "4. Experiencia - Tipo de cambio (usuario inexistente → 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 USER_NOT_FOUND', () => {",
+              "  pm.response.to.have.status(404);",
+              "  pm.expect(pm.response.json().code).to.eql('USER_NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"amount\": 100,\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"PEN\"\n}" },
+        "url": "{{experienceUrl}}/api/exchange"
+      }
+    },
+    {
+      "name": "5. Experiencia - Tipo de cambio (sin token → 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": {{goRestUserId}},\n  \"amount\": 100,\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"PEN\"\n}" },
+        "url": "{{experienceUrl}}/api/exchange"
+      }
+    },
+    {
+      "name": "6. Soporte - Buscar tipo de cambio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('rateId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{supportUrl}}/exchange-rates?from=USD&to=PEN",
+          "host": ["{{supportUrl}}"],
+          "path": ["exchange-rates"],
+          "query": [{ "key": "from", "value": "USD" }, { "key": "to", "value": "PEN" }]
+        }
+      }
+    },
+    {
+      "name": "7. Soporte - Registrar tipo de cambio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('201 creado o 409 ya existe', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User", "value": "{{username}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"GBP\",\n  \"toCurrency\": \"PEN\",\n  \"rate\": 4.80\n}" },
+        "url": "{{supportUrl}}/exchange-rates"
+      }
+    },
+    {
+      "name": "8. Soporte - Actualizar tipo de cambio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK con auditoría', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().updatedBy).to.eql(pm.collectionVariables.get('username'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User", "value": "{{username}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"PEN\",\n  \"rate\": 3.80\n}" },
+        "url": "{{supportUrl}}/exchange-rates/{{rateId}}"
+      }
+    }
+  ]
+}

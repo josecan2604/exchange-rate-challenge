@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: exchange-support-api
+  r2dbc:
+    # Base de datos H2 en memoria: se crea al iniciar y se borra al detener la app
+    url: r2dbc:h2:mem:///exchangedb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  flyway:
+    # Flyway trabaja con JDBC: apunta a la MISMA base en memoria que usa R2DBC (mismo nombre, mismo proceso)
+    url: jdbc:h2:mem:exchangedb;DB_CLOSE_DELAY=-1
+    user: sa
+    password:
+    locations: classpath:db/migration
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.pichincha: INFO

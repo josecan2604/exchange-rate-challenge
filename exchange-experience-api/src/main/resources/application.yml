@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: exchange-experience-api
+
+security:
+  jwt:
+    # Clave HMAC (HS256) de al menos 32 caracteres. En un entorno real va en una variable de entorno o un vault.
+    secret: ${JWT_SECRET:reto-pichincha-clave-secreta-de-ejemplo-hs256-2026}
+    expiration-minutes: 60
+    issuer: exchange-experience-api
+
+clients:
+  gorest:
+    base-url: https://gorest.co.in
+    # Opcional: GoREST no exige token para lecturas
+    token: ${GOREST_TOKEN:}
+    timeout-seconds: 5
+  support:
+    base-url: ${SUPPORT_API_URL:http://localhost:8081}
+    timeout-seconds: 5
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.pichincha: INFO

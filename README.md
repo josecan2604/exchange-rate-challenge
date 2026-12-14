@@ -1,0 +1,60 @@
+# Reto Backend — Tipo de cambio
+
+Solución con **dos APIs reactivas** (Java 21 · Spring Boot 3.5 · WebFlux) que convierten un monto de una moneda a otra:
+
+| Proyecto | Puerto | Rol |
+|---|---|---|
+| [`exchange-experience-api`](exchange-experience-api/README.md) | 8080 | **API de Experiencia**: cara al cliente, autenticación JWT, valida el usuario en GoREST y orquesta la conversión |
+| [`exchange-support-api`](exchange-support-api/README.md) | 8081 | **API de Soporte**: única con acceso a base de datos (H2 + R2DBC + Flyway); tipos de cambio, operaciones y auditoría |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    C[Cliente<br/>Postman / Frontend] -- "JWT" --> E[API Experiencia<br/>:8080]
+    E -- "GET /public/v2/users/{id}" --> G[(GoREST<br/>gorest.co.in)]
+    E -- "GET /exchange-rates<br/>POST /exchange-operations + X-User" --> S[API Soporte<br/>:8081]
+    A[Postman<br/>mantenimiento] -- "POST / PUT /exchange-rates" --> S
+    S -- R2DBC --> H[(H2 en memoria)]
+```
+
+### Endpoints
+
+| API | Método | Endpoint | Descripción |
+|---|---|---|---|
+| Experiencia | POST | `/auth/register` | Registrar usuario |
+| Experiencia | POST | `/auth/token` | Obtener JWT |
+| Experiencia | POST | `/api/exchange` | Realizar tipo de cambio (requiere JWT) |
+| Soporte | GET | `/exchange-rates?from=&to=` | Buscar tipo de cambio |
+| Soporte | POST | `/exchange-rates` | Registrar tipo de cambio |
+| Soporte | PUT | `/exchange-rates/{id}` | Actualizar tipo de cambio |
+| Soporte | POST | `/exchange-operations` | Registrar operación (lo llama Experiencia) |
+
+El contrato completo de cada endpoint y cómo ejecutarlo está en el README de cada proyecto.
+
+## Cómo iniciar
+
+**Requisitos:** Java 21, Maven 3.9 o superior e internet (para GoREST). No hace falta Docker.
+
+```bash
+# Terminal 1 — primero Soporte
+cd exchange-support-api
+mvn spring-boot:run
+
+# Terminal 2 — luego Experiencia
+cd exchange-experience-api
+mvn spring-boot:run
+```
+
+Para probar:
+- **Postman:** importa [`exchange-experience-api/postman/reto-tipo-cambio.postman_collection.json`](exchange-experience-api/postman/reto-tipo-cambio.postman_collection.json) y ejecuta las peticiones en orden.
+- **Swagger:**
+  - Experiencia: http://localhost:8080/swagger-ui.html
+  - Soporte: http://localhost:8081/swagger-ui.html
+
+### Tests
+
+```bash
+cd exchange-support-api && mvn test
+cd exchange-experience-api && mvn test
+```
