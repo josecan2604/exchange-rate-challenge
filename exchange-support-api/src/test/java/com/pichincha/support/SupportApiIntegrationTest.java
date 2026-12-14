@@ -90,6 +90,34 @@ class SupportApiIntegrationTest {
     }
 
     @Test
+    void auditLogEndpointReturnsFilteredTraces() {
+        Map<?, ?> created = client.post().uri("/exchange-rates")
+                .header("X-User", "auditor")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("fromCurrency", "CHF", "toCurrency", "PEN", "rate", 4.2))
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(Map.class)
+                .returnResult().getResponseBody();
+        long id = ((Number) created.get("id")).longValue();
+
+        client.get().uri("/audit-logs?entity=exchange_rate&entityId={id}&performedBy=auditor", id)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(1)
+                .jsonPath("$[0].action").isEqualTo("RATE_CREATED")
+                .jsonPath("$[0].performedBy").isEqualTo("auditor")
+                .jsonPath("$[0].detail").isEqualTo("CHF->PEN rate=4.2");
+
+        client.get().uri("/audit-logs?performedBy=nadie")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(0);
+    }
+
+    @Test
     void rejectsDuplicatePair() {
         client.post().uri("/exchange-rates")
                 .contentType(MediaType.APPLICATION_JSON)

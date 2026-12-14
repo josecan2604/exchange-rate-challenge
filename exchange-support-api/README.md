@@ -67,6 +67,7 @@ Todo el flujo es **no bloqueante**: Netty, WebFlux y el driver R2DBC trabajan co
 | 2 | POST | `/exchange-operations` | Registra una operación de cambio | Experiencia | `EXCHANGE_PERFORMED` |
 | 3 | POST | `/exchange-rates` | Registra un tipo de cambio | Postman | `RATE_CREATED` |
 | 4 | PUT | `/exchange-rates/{id}` | Actualiza un tipo de cambio | Postman | `RATE_UPDATED` |
+| 5 | GET | `/audit-logs` | Consulta la traza de auditoría | Postman | No (es lectura) |
 
 **Header de auditoría:** los endpoints que escriben (2, 3 y 4) reciben **`X-User`** con el usuario que hizo la solicitud. Es opcional; si no viene, se registra `system`.
 
@@ -183,6 +184,48 @@ curl -X PUT http://localhost:8081/exchange-rates/1 \
 {"id":1,"fromCurrency":"USD","toCurrency":"PEN","rate":3.80,"createdBy":"system","createdAt":"2026-12-14T17:15:23.72","updatedBy":"admin","updatedAt":"2026-12-14T17:21:10.06"}
 ```
 
+### 5. GET `/audit-logs` — Consultar trazas de auditoría
+
+**Query params**: todos son opcionales y se combinan. Sin filtros, devuelve todas las trazas.
+
+| Parámetro | Tipo | Regla |
+|---|---|---|
+| `entity` | string | `EXCHANGE_RATE` o `EXCHANGE_OPERATION` (no distingue mayúsculas) |
+| `entityId` | number | Id del registro auditado |
+| `action` | string | `RATE_CREATED`, `RATE_UPDATED` o `EXCHANGE_PERFORMED` (no distingue mayúsculas) |
+| `performedBy` | string | Usuario que hizo la acción |
+
+**Response 200**: es una lista ordenada de la traza más reciente a la más antigua. Si nada coincide, devuelve `[]`.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | number | Id de la traza |
+| `entity` | string | Tipo de registro auditado |
+| `entityId` | number | Id del registro auditado |
+| `action` | string | Acción realizada |
+| `performedBy` | string | Quién la hizo |
+| `performedAt` | datetime | Cuándo |
+| `detail` | string | Detalle de la acción (en las actualizaciones: valor anterior y nuevo) |
+
+**Respuestas:** `200` OK · `400 BAD_REQUEST` (`entityId` no numérico)
+
+**Ejecutar**
+```bash
+# Todas las trazas
+curl "http://localhost:8081/audit-logs"
+
+# Las conversiones que pidió "jose"
+curl "http://localhost:8081/audit-logs?action=EXCHANGE_PERFORMED&performedBy=jose"
+
+# El historial del tipo de cambio 1
+curl "http://localhost:8081/audit-logs?entity=EXCHANGE_RATE&entityId=1"
+```
+```json
+[
+  {"id":3,"entity":"EXCHANGE_RATE","entityId":1,"action":"RATE_UPDATED","performedBy":"admin","performedAt":"2026-12-14T17:25:43.75","detail":"antes: USD->PEN rate=3.750000 | después: USD->PEN rate=3.80"}
+]
+```
+
 ### Contrato de error (`@RestControllerAdvice`)
 
 Todos los errores tienen el mismo formato:
@@ -203,7 +246,7 @@ Todos los errores tienen el mismo formato:
 
 ## Auditoría (traza)
 
-Cada caso de uso que **modifica datos** escribe una fila en `audit_log`, **en la misma transacción** que la operación. Si falla la auditoría, la operación se revierte. **No hay endpoint de auditoría**: la tabla solo se escribe desde los casos de uso.
+Cada caso de uso que **modifica datos** escribe una fila en `audit_log`, **en la misma transacción** que la operación. Si falla la auditoría, la operación se revierte. La tabla **solo se escribe desde los casos de uso**: no hay endpoint para crear, modificar ni borrar trazas. Solo se consultan con `GET /audit-logs`.
 
 | Caso de uso | `action` | `entity` | `detail` (ejemplo) |
 |---|---|---|---|
@@ -296,7 +339,8 @@ Son tests de integración con `WebTestClient` sobre H2 real. Cubren:
 - actualización de un id inexistente (404);
 - par duplicado (409);
 - validaciones (400);
-- registro de operación, verificando su **fila de auditoría**.
+- registro de operación, verificando su **fila de auditoría**;
+- consulta de trazas con filtros (`GET /audit-logs`).
 
 ---
 

@@ -218,6 +218,39 @@
         "body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"PEN\",\n  \"rate\": 3.80\n}" },
         "url": "{{supportUrl}}/exchange-rates/{{rateId}}"
       }
+    },
+    {
+      "name": "9. Soporte - Consultar trazas de auditoría",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK con trazas del usuario', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const traces = pm.response.json();",
+              "  pm.expect(traces.length).to.be.above(0);",
+              "  traces.forEach(t => pm.expect(t.performedBy).to.eql(pm.collectionVariables.get('username')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{supportUrl}}/audit-logs?performedBy={{username}}",
+          "host": ["{{supportUrl}}"],
+          "path": ["audit-logs"],
+          "query": [
+            { "key": "entity", "value": "EXCHANGE_OPERATION", "disabled": true },
+            { "key": "entityId", "value": "1", "disabled": true },
+            { "key": "action", "value": "EXCHANGE_PERFORMED", "disabled": true },
+            { "key": "performedBy", "value": "{{username}}" }
+          ]
+        }
+      }
     }
   ]
 }

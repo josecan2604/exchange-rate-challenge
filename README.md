@@ -29,6 +29,7 @@ flowchart LR
 | Soporte | POST | `/exchange-rates` | Registrar tipo de cambio |
 | Soporte | PUT | `/exchange-rates/{id}` | Actualizar tipo de cambio |
 | Soporte | POST | `/exchange-operations` | Registrar operación (lo llama Experiencia) |
+| Soporte | GET | `/audit-logs` | Consultar trazas de auditoría (filtros opcionales) |
 
 El contrato completo de cada endpoint y cómo ejecutarlo está en el README de cada proyecto.
 
