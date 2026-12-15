@@ -7,8 +7,7 @@ spring:
 
 security:
   jwt:
-    # Clave HMAC (HS256) de al menos 32 caracteres. En un entorno real va en una variable de entorno o un vault.
-    secret: ${JWT_SECRET:reto-pichincha-clave-secreta-de-ejemplo-hs256-2026}
+    # RS256: el par de claves se genera en memoria al arrancar (no hay secreto en la configuración)
     expiration-minutes: 60
     issuer: exchange-experience-api
 

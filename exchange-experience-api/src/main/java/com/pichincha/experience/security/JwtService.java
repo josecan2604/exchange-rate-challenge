@@ -2,7 +2,7 @@ package com.pichincha.experience.security;
 
 import com.pichincha.experience.config.JwtProperties;
 import com.pichincha.experience.dto.TokenResponse;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -33,7 +33,8 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(now.plus(validity))
                 .build();
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        // RS256: se firma con la clave privada; el kid del par se agrega automáticamente
+        JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).build();
 
         String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new TokenResponse(token, "Bearer", validity.toSeconds());

@@ -10,7 +10,7 @@ No accede a la base de datos: todo lo persistente pasa por Soporte.
 | | |
 |---|---|
 | Puerto | `8080` |
-| Stack | Java 21 · Spring Boot 3.5 · WebFlux (reactivo) · Spring Security · JWT HS256 · WebClient |
+| Stack | Java 21 · Spring Boot 3.5 · WebFlux (reactivo) · Spring Security · JWT RS256 · WebClient |
 | Seguridad | JWT Bearer (excepto `/auth/**` y Swagger) |
 | Swagger | http://localhost:8080/swagger-ui.html |
 | Depende de | API de Soporte (`http://localhost:8081`) y GoREST (`https://gorest.co.in`) |
@@ -136,7 +136,7 @@ curl -X POST http://localhost:8080/auth/register \
 
 | Campo | Tipo | Descripción |
 |---|---|---|
-| `accessToken` | string | JWT firmado HS256. Su `sub` es el usuario e incluye `iss`, `iat` y `exp`. |
+| `accessToken` | string | JWT firmado con RS256 (clave privada). Su `sub` es el usuario e incluye `iss`, `iat` y `exp`; el header lleva `kid`. |
 | `tokenType` | string | Siempre `Bearer` |
 | `expiresIn` | number | Vigencia en segundos (3600 por defecto) |
 
@@ -236,7 +236,6 @@ Además de la operación, Soporte deja una fila `EXCHANGE_PERFORMED` en su tabla
 
 | Propiedad | Default | Variable de entorno |
 |---|---|---|
-| `security.jwt.secret` | clave de ejemplo (32 caracteres o más) | `JWT_SECRET` |
 | `security.jwt.expiration-minutes` | `60` | — |
 | `clients.support.base-url` | `http://localhost:8081` | `SUPPORT_API_URL` |
 | `clients.gorest.base-url` | `https://gorest.co.in` | — |
@@ -286,6 +285,8 @@ mvn test
   En los casos de error verifica que **no se guarda nada**.
 - **`ExperienceApiIntegrationTest`** (`WebTestClient`, con GoREST y Soporte simulados):
   - sin token o con token inválido (401);
+  - el token emitido usa RS256 y lleva `kid`;
+  - token firmado con otra clave (401) y token con otro issuer (401);
   - flujo completo: registro, token y cambio (201);
   - usuario inexistente (404);
   - validación (400);
@@ -297,7 +298,11 @@ mvn test
 ## Decisiones de diseño
 
 - **Solo esta API tiene autenticación**, como pide el enunciado. Soporte es interna.
-- **JWT HS256 con Spring Security OAuth2 Resource Server** (Nimbus). No se escribieron filtros JWT a mano: se usa el soporte estándar de Spring para validar firma y expiración. El token se emite con `JwtEncoder`.
+- **JWT asimétrico (RS256) con Spring Security OAuth2 Resource Server** (Nimbus). No se escribieron filtros JWT a mano: el filtro estándar de Spring valida la firma, la expiración y el `iss`.
+  - Al arrancar se genera un par de claves RSA 2048 en memoria, por lo que no hay ningún secreto en el repositorio ni en la configuración.
+  - La **clave privada solo firma** (`JwtEncoder`, en `/auth/token`) y la **clave pública solo valida** (`NimbusReactiveJwtDecoder.withPublicKey`). Aunque la clave pública se filtrara, nadie podría crear tokens con ella.
+  - Como las claves viven en memoria, al reiniciar la app los tokens emitidos dejan de ser válidos (igual que los usuarios registrados).
+  - En producción, la clave privada se cargaría desde un keystore o vault. Si hubiera un gateway o un IdP, la validación pasaría a la clave pública publicada (JWKS); el resto del código no cambia.
 - **El usuario auditado sale del token** (`sub`), no del body: así no se puede falsificar. Se propaga a Soporte en el header `X-User`, y Soporte lo guarda en la operación y en su traza `audit_log`. Experiencia no tiene base de datos ni tabla de auditoría.
 - **Usuarios de la API en memoria, con hash BCrypt.** Esto respeta la regla de que Experiencia no toca la base de datos. BCrypt se ejecuta en `boundedElastic` para no bloquear el event loop.
 - **GoREST y la tasa se consultan en paralelo** con `Mono.zip`. Si cualquiera falla, no se guarda nada.
