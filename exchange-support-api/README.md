@@ -71,6 +71,8 @@ Todo el flujo es **no bloqueante**: Netty, WebFlux y el driver R2DBC trabajan co
 
 **Header de auditoría:** los endpoints que escriben (2, 3 y 4) reciben **`X-User`** con el usuario que hizo la solicitud. Es opcional; si no viene, se registra `system`.
 
+> **Windows:** los ejemplos `curl` están escritos para Bash. Ejecútalos en **Git Bash**; en PowerShell fallan por las comillas y los saltos de línea con `\`. También puedes usar Postman o Swagger.
+
 ### 1. GET `/exchange-rates` — Buscar tipo de cambio
 
 **Query params**

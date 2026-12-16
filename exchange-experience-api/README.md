@@ -270,6 +270,8 @@ Además de la operación, Soporte deja una fila `EXCHANGE_PERFORMED` en su tabla
           -d '{"userId":<ID_GOREST>,"amount":100,"fromCurrency":"USD","toCurrency":"PEN"}'
      ```
 
+> **Windows:** los ejemplos `curl` están escritos para Bash. Ejecútalos en **Git Bash**; en PowerShell fallan por las comillas y los saltos de línea con `\`. También puedes usar Postman o Swagger.
+
 ### Tests
 
 ```bash

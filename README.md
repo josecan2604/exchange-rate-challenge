@@ -37,12 +37,23 @@ El contrato completo de cada endpoint y cómo ejecutarlo está en el README de c
 
 **Requisitos:** Java 21, Maven 3.9 o superior e internet (para GoREST). No hace falta Docker.
 
+**1. Clona el repositorio**
+
 ```bash
-# Terminal 1 — primero Soporte
+git clone https://github.com/josecan2604/exchange-rate-challenge.git
+cd exchange-rate-challenge
+```
+
+**2. Terminal 1: inicia primero Soporte** (desde la raíz del repositorio)
+
+```bash
 cd exchange-support-api
 mvn spring-boot:run
+```
 
-# Terminal 2 — luego Experiencia
+**3. Terminal 2: luego inicia Experiencia** (desde la raíz del repositorio)
+
+```bash
 cd exchange-experience-api
 mvn spring-boot:run
 ```
@@ -52,10 +63,15 @@ Para probar:
 - **Swagger:**
   - Experiencia: http://localhost:8080/swagger-ui.html
   - Soporte: http://localhost:8081/swagger-ui.html
+- **curl:** sigue los pasos del [README de Experiencia](exchange-experience-api/README.md#cómo-iniciar).
+
+> **Windows:** los ejemplos `curl` están escritos para Bash. Ejecútalos en **Git Bash**; en PowerShell fallan por las comillas y los saltos de línea con `\`. También puedes usar Postman o Swagger.
 
 ### Tests
 
+Desde la raíz del repositorio:
+
 ```bash
-cd exchange-support-api && mvn test
-cd exchange-experience-api && mvn test
+mvn -f exchange-support-api/pom.xml test
+mvn -f exchange-experience-api/pom.xml test
 ```
