@@ -75,3 +75,43 @@ Desde la raíz del repositorio:
 mvn -f exchange-support-api/pom.xml test
 mvn -f exchange-experience-api/pom.xml test
 ```
+
+## Evidencias de ejecución
+
+Una llamada exitosa por endpoint, con los dos servicios levantados en local. Las imágenes se generaron con un script a partir de los requests y responses reales; el token aparece recortado.
+
+### API de Experiencia
+
+**`POST /auth/register`**
+
+![Registrar usuario](docs/evidencias/01-auth-register.png)
+
+**`POST /auth/token`**
+
+![Obtener token](docs/evidencias/02-auth-token.png)
+
+**`POST /api/exchange`**
+
+![Realizar tipo de cambio](docs/evidencias/03-exchange.png)
+
+### API de Soporte
+
+**`GET /exchange-rates`**
+
+![Buscar tipo de cambio](docs/evidencias/06-buscar-tasa.png)
+
+**`POST /exchange-rates`**
+
+![Registrar tipo de cambio](docs/evidencias/07-registrar-tasa.png)
+
+**`PUT /exchange-rates/{id}`**
+
+![Actualizar tipo de cambio](docs/evidencias/08-actualizar-tasa.png)
+
+**`POST /exchange-operations`**
+
+![Registrar operación](docs/evidencias/09-registrar-operacion.png)
+
+**`GET /audit-logs`**
+
+![Consultar trazas de auditoría](docs/evidencias/10-auditoria.png)
