@@ -78,7 +78,7 @@ mvn -f exchange-experience-api/pom.xml test
 
 ## Evidencias de ejecución
 
-Una llamada exitosa por endpoint, con los dos servicios levantados en local. Las imágenes se generaron con un script a partir de los requests y responses reales. El token que aparece ya no es válido: las claves se regeneran en cada arranque.
+Una llamada exitosa por endpoint, con los dos servicios levantados en local. Las imágenes muestran los requests y responses reales de cada llamada. El token que aparece ya no es válido: las claves se regeneran en cada arranque.
 
 ### API de Experiencia
 
