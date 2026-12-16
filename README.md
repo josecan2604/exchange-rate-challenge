@@ -18,6 +18,14 @@ flowchart LR
     S -- R2DBC --> H[(H2 en memoria)]
 ```
 
+> **Nota:** este diseño cubre el alcance del reto y no incluye un API Gateway ni otros componentes de infraestructura. En un entorno de producción habría que incluir:
+> - **API Gateway:** punto de entrada único, con validación del token, límite de peticiones y enrutamiento.
+> - **Proveedor de identidad (IdP):** emite los tokens y publica la clave pública (JWKS), en lugar de que lo haga la API de Experiencia.
+> - **mTLS y red privada** entre Experiencia y Soporte, para que solo los servicios autorizados puedan llamar a Soporte.
+> - **Gestor de secretos (vault):** guarda las claves privadas y las credenciales.
+> - **Base de datos persistente** en lugar de H2 en memoria.
+> - **Observabilidad:** logs centralizados, métricas y trazas distribuidas.
+
 ### Endpoints
 
 | API | Método | Endpoint | Descripción |
