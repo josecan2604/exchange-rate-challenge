@@ -23,7 +23,7 @@ La consume la **API de Experiencia** (`exchange-experience-api`). Los endpoints 
 ```mermaid
 flowchart LR
     C[Cliente<br/>Postman / Frontend] -- JWT --> E[API Experiencia<br/>:8080]
-    E -- REST --> G[(GoREST<br/>gorest.co.in)]
+    E -- REST --> G[GoREST<br/>servicio externo<br/>gorest.co.in]
     E -- "REST + X-User" --> S[API Soporte<br/>:8081]
     A[Postman<br/>mantenimiento] -- REST --> S
     S -- R2DBC --> H[(H2 en memoria)]

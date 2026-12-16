@@ -24,7 +24,7 @@ No accede a la base de datos: todo lo persistente pasa por Soporte.
 ```mermaid
 flowchart LR
     C[Cliente<br/>Postman / Frontend] -- "1. /auth/register<br/>2. /auth/token → JWT<br/>3. /api/exchange + Bearer JWT" --> E[API Experiencia<br/>:8080]
-    E -- "GET /public/v2/users/{id}" --> G[(GoREST<br/>gorest.co.in)]
+    E -- "GET /public/v2/users/{id}" --> G[GoREST<br/>servicio externo<br/>gorest.co.in]
     E -- "GET /exchange-rates<br/>POST /exchange-operations + X-User" --> S[API Soporte<br/>:8081]
     S -- R2DBC --> H[(H2 en memoria)]
 

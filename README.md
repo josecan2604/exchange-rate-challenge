@@ -12,7 +12,7 @@ Solución con **dos APIs reactivas** (Java 21 · Spring Boot 3.5 · WebFlux) que
 ```mermaid
 flowchart LR
     C[Cliente<br/>Postman / Frontend] -- "JWT" --> E[API Experiencia<br/>:8080]
-    E -- "GET /public/v2/users/{id}" --> G[(GoREST<br/>gorest.co.in)]
+    E -- "GET /public/v2/users/{id}" --> G[GoREST<br/>servicio externo<br/>gorest.co.in]
     E -- "GET /exchange-rates<br/>POST /exchange-operations + X-User" --> S[API Soporte<br/>:8081]
     A[Postman<br/>mantenimiento] -- "POST / PUT /exchange-rates" --> S
     S -- R2DBC --> H[(H2 en memoria)]
